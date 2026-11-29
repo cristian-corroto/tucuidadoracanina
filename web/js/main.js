@@ -94,6 +94,15 @@
     d.getElementById('lbClose').addEventListener('click', close);
     d.getElementById('lbPrev').addEventListener('click', function () { show(cur - 1, -1); });
     d.getElementById('lbNext').addEventListener('click', function () { show(cur + 1, 1); });
+    // Rueda del ratón o del panel táctil: pasa de foto
+    var wheelLock = 0;
+    lb.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      var dlt = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (Math.abs(dlt) < 12 || Date.now() < wheelLock) return;
+      wheelLock = Date.now() + 520;
+      show(cur + (dlt > 0 ? 1 : -1), dlt > 0 ? 1 : -1);
+    }, { passive: false });
     lb.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowRight') show(cur + 1, 1);
       else if (e.key === 'ArrowLeft') show(cur - 1, -1);
@@ -109,6 +118,38 @@
       if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) show(cur + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
       else if (dy > 90 && Math.abs(dy) > Math.abs(dx)) close();
     }, { passive: true });
+  })();
+
+  /* Galería en la página: carrusel con márgenes, flechas y huellas */
+  (function () {
+    var reel = d.querySelector('.reel'), track = d.getElementById('gtrack'), dots = d.getElementById('gdots');
+    if (!reel || !track || !dots) return;
+    var figs = track.querySelectorAll('figure'), pb = d.getElementById('gprev'), nb = d.getElementById('gnext');
+    function step() { return figs.length > 1 ? figs[1].offsetLeft - figs[0].offsetLeft : reel.clientWidth; }
+    function perView() { return Math.max(1, Math.round((reel.clientWidth + 1) / step())); }
+    function stops() { return Math.max(1, figs.length - perView() + 1); }
+    function idx() { return Math.round(reel.scrollLeft / step()); }
+    function go(i) { reel.scrollTo({ left: Math.max(0, Math.min(i, stops() - 1)) * step(), behavior: 'smooth' }); }
+    function build() {
+      dots.innerHTML = '';
+      for (var k = 0; k < stops(); k++) (function (k) {
+        var b = d.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Ir a la foto ' + (k + 1));
+        b.innerHTML = '<svg><use href="#paw"/></svg>';
+        b.addEventListener('click', function () { go(k); });
+        dots.appendChild(b);
+      })(k);
+      sync();
+    }
+    function sync() {
+      var i = idx(), n = stops();
+      Array.prototype.forEach.call(dots.children, function (b, k) { b.setAttribute('aria-current', k === i ? 'true' : 'false'); });
+      pb.disabled = i <= 0; nb.disabled = i >= n - 1;
+    }
+    pb.addEventListener('click', function () { go(idx() - 1); });
+    nb.addEventListener('click', function () { go(idx() + 1); });
+    reel.addEventListener('scroll', function () { requestAnimationFrame(sync); }, { passive: true });
+    var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(build, 150); });
+    build();
   })();
 
   /* Entradas al hacer scroll */
@@ -258,7 +299,6 @@
         pin.style.setProperty('--ps', (1 - 0.1 * clamp((y - pinStart) / 1200)).toFixed(4));
         pin.style.setProperty('--pp', (0.9 + 0.1 * clamp((y - pinStart + 400) / 400)).toFixed(4));
       }
-      if (track) track.style.setProperty('--gx', (-(y + vh - galTop) * 0.056).toFixed(1) + 'px');
       // Seguridad: lo que ya quedó por encima de la pantalla tras un scroll rápido se muestra
       if (y - lastSweep > 300) {
         lastSweep = y;
