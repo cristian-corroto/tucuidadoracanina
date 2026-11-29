@@ -1,0 +1,6 @@
+﻿.wrangler/
+.netlify/
+_archivo/
+.DS_Store
+Thumbs.db
+desktop.ini

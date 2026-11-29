@@ -1,0 +1,41 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "plus jakarta sans",
+        "createdAt": "2026-11-29T19:40:57.134Z",
+        "reason": "user: pidió copiar la tipografía de la referencia Pawsy de forma idéntica"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          "css/style.css"
+        ],
+        "createdAt": "2026-11-29T19:40:57.301Z",
+        "reason": "user: pidió tipografía idéntica a la referencia (Plus Jakarta Sans + Inter Tight)"
+      },
+      {
+        "rule": "buried-raster",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-11-29T19:40:57.465Z",
+        "reason": "Claude: huellas de marca de agua tenues (0.07-0.12) copiadas de la referencia; visibles a propósito como textura sutil"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-11-29T19:40:57.630Z",
+        "reason": "Claude: secciones a sangre completa; el contenido va en .wrap centrado de 1200 px con margen lateral, falso positivo del escaneo estático"
+      }
+    ]
+  }
+}
