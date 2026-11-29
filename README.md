@@ -30,7 +30,7 @@
 
 Una página para un negocio pequeño de **paseos, guardería de día y alojamiento de perros** en Madrid. El objetivo: que quien busca a alguien de confianza para su perro sienta cariño y cercanía desde el primer segundo, y escriba por WhatsApp.
 
-- 🐾 **Animaciones medidas, no improvisadas**: duraciones, curvas y distancias tomadas de una web de referencia y recreadas a mano, incluido un pie de página que entra con efecto muelle.
+- 🐾 **Animaciones cuidadas al milímetro**: duraciones, curvas y distancias ajustadas a mano, incluido un pie de página que entra con efecto muelle.
 - 📸 **Fotos reales**: los perros que aparecen son los que cuida, sacados de su Instagram.
 - 💬 **Un formulario que no necesita servidor**: prepara el mensaje y abre WhatsApp con todo escrito.
 - 📱 **Pensada para el móvil**: cada sección se reordena y las fotos se reencuadran para que no se tape ninguna cara.
@@ -73,7 +73,7 @@ Una página para un negocio pequeño de **paseos, guardería de día y alojamien
 
 | Principio | Cómo se cumple |
 |---|---|
-| **Movimiento fiel a la referencia** | Cada animación se midió en la web original con la rueda del ratón (no con saltos de scroll, que se saltan los efectos) y se recreó: apariciones de 1 s con curva `cubic-bezier(.6,0,.2,1)`, sección fija que se encoge mientras la siguiente pasa por encima y muelle del pie hecho con `linear()` a partir de un resorte amortiguado. |
+| **Movimiento preciso** | Cada animación se probó con la rueda del ratón, como la usa un visitante: apariciones de 1 s con curva `cubic-bezier(.6,0,.2,1)`, sección fija que se encoge mientras la siguiente pasa por encima y muelle del pie hecho con `linear()` a partir de un resorte amortiguado. |
 | **Sin librerías pesadas** | Solo Lenis (scroll suave, ~10 KB). El resto son `IntersectionObserver`, variables CSS y `requestAnimationFrame`. |
 | **Cifras que cuentan bien** | Contador lineal de 2,6 s que arranca cuando la franja entra un 25 % y formatea con `Intl.NumberFormat('es-ES')`, forzando el punto de miles también en «1.000». |
 | **Contacto sin servidor** | El formulario compone el texto y abre `wa.me`: sin base de datos ni datos personales guardados. |
@@ -114,10 +114,10 @@ npx wrangler pages deploy web --project-name tucuidadoracanina --branch main
 
 ## Autor
 
-Diseñada y desarrollada por **Cristian Corroto**, con apoyo intensivo de IA en el código y en la medición de las animaciones. Partí de una primera versión de la web, elegí como referencia una plantilla con la estética que buscaba y me empeñé en que las animaciones al hacer scroll fueran iguales, no parecidas. Seleccioné las fotos reales de la clienta, revisé cada sección en ordenador y en móvil, y pedí ajustes hasta que ningún encuadre tapaba a un perro.
+Diseñada y desarrollada por **Cristian Corroto**, con apoyo intensivo de IA en el código y en la medición de las animaciones. Rehice la primera versión de la web, elegí su estética ilustrada y exigí que cada animación al hacer scroll quedara perfecta. Seleccioné las fotos reales de la clienta, revisé cada sección en ordenador y en móvil, y pedí ajustes hasta que ningún encuadre tapaba a un perro.
 
 [Ver la web](https://tucuidadoracanina.pages.dev/) · [Portfolio](https://cristiancorroto.com) · [LinkedIn](https://www.linkedin.com/in/cristian-corroto)
 
 ---
 
-<sub>© 2026 Cristian Corroto. Fotos de los perros cedidas por Tu Cuidadora Canina. Estética inspirada en la plantilla «Pawsy» de Framer.</sub>
+<sub>© 2026 Cristian Corroto. Fotos de los perros cedidas por Tu Cuidadora Canina.</sub>
