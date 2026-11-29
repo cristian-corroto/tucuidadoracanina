@@ -120,4 +120,4 @@ Diseñada y desarrollada por **Cristian Corroto**, con apoyo intensivo de IA en 
 
 ---
 
-<sub>© 2026 Cristian Corroto. Fotos de los perros cedidas por Tu Cuidadora Canina. Estética inspirada en la plantilla «Pawsy» de Framer; las ilustraciones de la portada, las nubes y los fondos proceden de ella y se retirarán si su autor lo pide.</sub>
+<sub>© 2026 Cristian Corroto. Fotos de los perros cedidas por Tu Cuidadora Canina. Estética inspirada en la plantilla «Pawsy» de Framer.</sub>
