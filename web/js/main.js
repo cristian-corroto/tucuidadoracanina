@@ -39,6 +39,78 @@
   burger.addEventListener('click', function () { setMenu(!nav.classList.contains('open')); });
   nav.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
 
+
+  /* Galería en grande: clic o toque en una foto; flechas, teclado, deslizar y miniaturas */
+  (function () {
+    var lb = d.getElementById('lb'), track = d.getElementById('gtrack');
+    if (!lb || !track || !lb.showModal) return;
+    var figs = Array.prototype.slice.call(track.querySelectorAll('figure'));
+    var img = d.getElementById('lbImg'), cap = d.getElementById('lbCap'), count = d.getElementById('lbCount'),
+        thumbs = d.getElementById('lbThumbs'), stage = d.getElementById('lbStage'), cur = 0, busy = false;
+    var items = figs.map(function (f, i) {
+      var im = f.querySelector('img');
+      f.tabIndex = 0; f.setAttribute('role', 'button'); f.setAttribute('aria-label', 'Ver en grande: ' + im.alt);
+      f.addEventListener('click', function () { open(i); });
+      f.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(i); } });
+      var b = d.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Foto ' + (i + 1));
+      b.innerHTML = '<img src="' + im.getAttribute('src') + '" alt="" loading="lazy">';
+      b.addEventListener('click', function () { show(i, i > cur ? 1 : -1); });
+      thumbs.appendChild(b);
+      return { src: im.getAttribute('src'), alt: im.alt };
+    });
+    var tb = thumbs.children;
+    function paint(i) {
+      cur = i; img.src = items[i].src; img.alt = items[i].alt; cap.textContent = items[i].alt;
+      count.textContent = (i + 1) + ' / ' + items.length;
+      Array.prototype.forEach.call(tb, function (b, k) { b.setAttribute('aria-current', k === i); });
+      tb[i].scrollIntoView({ block: 'nearest', inline: 'center' });
+      var n = new Image(); n.src = items[(i + 1) % items.length].src;
+    }
+    function show(i, dir) {
+      i = (i + items.length) % items.length;
+      if (i === cur || busy) return;
+      busy = true;
+      img.className = dir > 0 ? 'out-l' : 'out-r';
+      setTimeout(function () {
+        paint(i);
+        img.style.transition = 'none'; img.className = dir > 0 ? 'out-r' : 'out-l';
+        var go = function () { img.offsetWidth; img.style.transition = ''; img.className = ''; busy = false; };
+        if (img.complete) go(); else { img.onload = go; img.onerror = go; }
+      }, 220);
+    }
+    function open(i) {
+      paint(i); img.className = 'zoom';
+      lb.classList.remove('closing'); lb.showModal();
+      d.documentElement.style.overflow = 'hidden';
+      requestAnimationFrame(function () { requestAnimationFrame(function () { img.className = ''; }); });
+    }
+    function close() {
+      if (!lb.open || lb.classList.contains('closing')) return;
+      lb.classList.add('closing');
+      setTimeout(function () { lb.close(); lb.classList.remove('closing'); }, 240);
+    }
+    lb.addEventListener('close', function () { d.documentElement.style.overflow = ''; figs[cur].focus({ preventScroll: true }); });
+    lb.addEventListener('cancel', function (e) { e.preventDefault(); close(); });
+    d.getElementById('lbClose').addEventListener('click', close);
+    d.getElementById('lbPrev').addEventListener('click', function () { show(cur - 1, -1); });
+    d.getElementById('lbNext').addEventListener('click', function () { show(cur + 1, 1); });
+    lb.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') show(cur + 1, 1);
+      else if (e.key === 'ArrowLeft') show(cur - 1, -1);
+    });
+    // Clic fuera de la foto: cerrar
+    stage.addEventListener('click', function (e) { if (e.target === stage || e.target.classList.contains('lb-fig')) close(); });
+    // Deslizar con el dedo
+    var x0 = null, y0 = 0;
+    stage.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    stage.addEventListener('touchend', function (e) {
+      if (x0 === null) return;
+      var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) show(cur + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+      else if (dy > 90 && Math.abs(dy) > Math.abs(dx)) close();
+    }, { passive: true });
+  })();
+
   /* Entradas al hacer scroll */
   var els = d.querySelectorAll('[data-a], #table');
   var arch = d.getElementById('arch');
