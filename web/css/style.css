@@ -375,13 +375,12 @@ footer{background:linear-gradient(var(--white),var(--tint));padding:64px 40px 40
 .lb.closing::backdrop{animation:lbFade .25s ease reverse forwards}
 .lb-stage{display:grid;place-items:center;min-height:0;padding:72px 96px 12px;touch-action:pan-y}
 .lb-fig{margin:0;display:grid;justify-items:center;gap:14px;max-width:100%;max-height:100%;min-height:0}
-.lb-fig img{display:block;max-width:min(100%,1100px);max-height:calc(100dvh - 230px);width:auto;height:auto;object-fit:contain;
+.lb-fig img{display:block;max-width:min(100%,1100px);max-height:calc(100vh - 200px);max-height:calc(100dvh - 200px);width:auto;height:auto;object-fit:contain;
   border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.45);user-select:none;-webkit-user-drag:none;
   transition:translate .45s var(--ease),opacity .3s ease,scale .45s var(--ease)}
 .lb-fig img.out-l{translate:-60px 0;opacity:0}
 .lb-fig img.out-r{translate:60px 0;opacity:0}
 .lb-fig img.zoom{scale:.94;opacity:0}
-.lb-fig figcaption{font:500 16px/1.4 var(--sans);color:rgba(255,255,255,.85);text-align:center}
 .lb-count{position:absolute;top:24px;left:28px;font:600 15px/1 var(--sans);letter-spacing:.04em;color:rgba(255,255,255,.75)}
 .lb-btn{position:absolute;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;border:0;cursor:pointer;
   background:rgba(255,255,255,.12);color:var(--white);backdrop-filter:blur(6px);transition:background .25s,scale .3s var(--spring)}
@@ -403,10 +402,9 @@ footer{background:linear-gradient(var(--white),var(--tint));padding:64px 40px 40
 @keyframes lbFade{from{opacity:0}to{opacity:1}}
 @media (max-width:809px){
   .lb-stage{padding:64px 14px 8px}
-  .lb-fig img{max-height:calc(100dvh - 210px);border-radius:16px}
+  .lb-fig img{max-height:calc(100vh - 270px);max-height:calc(100dvh - 270px);border-radius:16px}
   .lb-prev,.lb-next{top:auto;bottom:86px;translate:none;width:44px;height:44px}
   .lb-prev{left:14px}.lb-next{right:14px}
-  .lb-fig figcaption{padding:0 56px;font-size:15px}
   .lb-thumbs{justify-content:flex-start;padding:10px 14px 20px}
   .lb-thumbs button{width:48px;height:48px;border-radius:12px}
 }
@@ -432,3 +430,5 @@ footer{background:linear-gradient(var(--white),var(--tint));padding:64px 40px 40
 }
 .js .track figure[data-a]{transition:opacity 1s var(--fr),transform 1s var(--fr),box-shadow .5s var(--ease),translate .5s var(--ease);
   transition-delay:calc(var(--i,0) * 40ms),calc(var(--i,0) * 40ms),0s,0s}
+.lb-btn:focus:not(:focus-visible),.lb-thumbs button:focus:not(:focus-visible){outline:none}
+.lb:focus{outline:none}

@@ -45,7 +45,7 @@
     var lb = d.getElementById('lb'), track = d.getElementById('gtrack');
     if (!lb || !track || !lb.showModal) return;
     var figs = Array.prototype.slice.call(track.querySelectorAll('figure'));
-    var img = d.getElementById('lbImg'), cap = d.getElementById('lbCap'), count = d.getElementById('lbCount'),
+    var img = d.getElementById('lbImg'), count = d.getElementById('lbCount'),
         thumbs = d.getElementById('lbThumbs'), stage = d.getElementById('lbStage'), cur = 0, busy = false;
     var items = figs.map(function (f, i) {
       var im = f.querySelector('img');
@@ -60,7 +60,7 @@
     });
     var tb = thumbs.children;
     function paint(i) {
-      cur = i; img.src = items[i].src; img.alt = items[i].alt; cap.textContent = items[i].alt;
+      cur = i; img.src = items[i].src; img.alt = items[i].alt;
       count.textContent = (i + 1) + ' / ' + items.length;
       Array.prototype.forEach.call(tb, function (b, k) { b.setAttribute('aria-current', k === i); });
       tb[i].scrollIntoView({ block: 'nearest', inline: 'center' });
@@ -80,7 +80,7 @@
     }
     function open(i) {
       paint(i); img.className = 'zoom';
-      lb.classList.remove('closing'); lb.showModal();
+      lb.classList.remove('closing'); lb.showModal(); lb.tabIndex = -1; lb.focus({ preventScroll: true });
       d.documentElement.style.overflow = 'hidden';
       requestAnimationFrame(function () { requestAnimationFrame(function () { img.className = ''; }); });
     }
@@ -150,6 +150,19 @@
     reel.addEventListener('scroll', function () { requestAnimationFrame(sync); }, { passive: true });
     var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(build, 150); });
     build();
+    // Avance automático: cada 3 s pasa una foto (al final vuelve al principio). Se para mientras la
+    // persona la toca, pasa el ratón o tiene la vista ampliada abierta, y solo corre si se ve en pantalla.
+    var seen = false, idleUntil = 0, lbox = d.getElementById('lb');
+    function hold() { idleUntil = Date.now() + 6000; }
+    ['pointerdown', 'touchstart', 'wheel', 'focusin'].forEach(function (ev) { reel.addEventListener(ev, hold, { passive: true }); });
+    [pb, nb, dots].forEach(function (el) { el.addEventListener('click', hold); });
+    reel.addEventListener('mouseenter', function () { idleUntil = Infinity; });
+    reel.addEventListener('mouseleave', function () { idleUntil = Date.now() + 1500; });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; }, { threshold: 0.5 }).observe(reel);
+    setInterval(function () {
+      if (!seen || d.hidden || Date.now() < idleUntil || (lbox && lbox.open)) return;
+      var i = idx(); go(i >= stops() - 1 ? 0 : i + 1);
+    }, 3000);
   })();
 
   /* Entradas al hacer scroll */
