@@ -83,7 +83,7 @@
     d.querySelectorAll('.stats [data-to]').forEach(function (el) {
       var to = el.dataset.to === 'reviews' ? d.querySelectorAll('.q').length : +el.dataset.to;
       var from = +(el.dataset.from || 0), dur = 2600, t0 = performance.now();
-      if (instant || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = fmt.format(to); return; }
+      if (instant) { el.textContent = fmt.format(to); return; }
       (function tick(now) {
         var k = Math.min(1, (now - t0) / dur);
         el.textContent = fmt.format(Math.round(from + (to - from) * k));
@@ -121,7 +121,7 @@
   d.querySelectorAll('.st').forEach(function (b) {
     var sx, sy, ox, oy, drag = false;
     b.addEventListener('pointerdown', function (e) {
-      if (!wide() || e.button > 0) return;
+      if (e.button > 0) return;
       e.preventDefault();
       drag = true;
       var tr = table.getBoundingClientRect(), br = b.getBoundingClientRect();
@@ -158,8 +158,8 @@
      scroll suavizado, barra que se esconde al bajar, paralaje de la portada (0→50 px en 450 px),
      sección fija que encoge a 0,9 en 1200 px, iconos 0,9→1 al llegar y galería que deriva al bajar */
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!reduce) {
-    if (window.Lenis) {
+  if (true) {
+    if (window.Lenis && !reduce) {
       var lenis = new Lenis({ autoRaf: true, anchors: { offset: -90 } });
       window.lenis = lenis;
     }
@@ -184,7 +184,7 @@
         pin.style.setProperty('--ps', (1 - 0.1 * clamp((y - pinStart) / 1200)).toFixed(4));
         pin.style.setProperty('--pp', (0.9 + 0.1 * clamp((y - pinStart + 400) / 400)).toFixed(4));
       }
-      if (track) track.style.setProperty('--gx', (-(y + vh - galTop) * 0.056).toFixed(1) + 'px');
+      if (track && wide()) track.style.setProperty('--gx', (-(y + vh - galTop) * 0.056).toFixed(1) + 'px');
       // Seguridad: lo que ya quedó por encima de la pantalla tras un scroll rápido se muestra
       if (y - lastSweep > 300) {
         lastSweep = y;

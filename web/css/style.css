@@ -339,13 +339,15 @@ footer{background:linear-gradient(var(--white),var(--tint));padding:64px 40px 40
 }
 @media (max-width:420px){.fr{flex-direction:column;gap:28px}}
 
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
-  .js [data-a],.js .hdog,.js .hclouds,.js .hcopy p,.js .hcopy .btn,.js .split .c,.js .foot,.js .st{opacity:1;transform:none;translate:none}
-  .shades{opacity:1;transform:rotate(-8deg)}
-  .top.hide{transform:none;opacity:1}
-  .hcopy,.track,.pin,.pin .cards4{translate:none;scale:none}
 }
 .intro,.dogs{overflow-x:clip}
 
 @media (max-width:809px){.cph img{aspect-ratio:1/1}.cph figcaption{top:16px;bottom:auto}}
+
+/* Móvil: galería que se desliza con el dedo */
+@media (max-width:809px){
+  .reel{justify-content:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:0 20px;scroll-padding:0 20px}
+  .reel::-webkit-scrollbar{display:none}
+  .track{translate:none}
+  .track figure{scroll-snap-align:start}
+}
