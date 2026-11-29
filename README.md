@@ -8,14 +8,12 @@
 
 <br>
 
-[![Ver la web](https://img.shields.io/badge/ver%20la%20web-tucuidadoracanina-27272A?style=for-the-badge&labelColor=FFC357)](https://cristian-corroto.github.io/tucuidadoracanina/)
+[![Ver la web](https://img.shields.io/badge/ver%20la%20web-tucuidadoracanina-27272A?style=for-the-badge&labelColor=FFC357)](https://tucuidadoracanina.pages.dev/)
 ![Estado](https://img.shields.io/badge/estado-vista%20previa-27272A?style=for-the-badge&labelColor=B4C0F5)
 
 ![HTML · CSS · JS](https://img.shields.io/badge/HTML·CSS·JS-sin%20compilar-27272A?style=for-the-badge&logo=javascript&logoColor=FFC357)
 ![Lenis](https://img.shields.io/badge/Lenis-scroll%20suave-27272A?style=for-the-badge&logoColor=FFEEF5)
-![GitHub Pages](https://img.shields.io/badge/GitHub-Pages-27272A?style=for-the-badge&logo=github&logoColor=FFFFFF)
-![Cloudflare Pages](https://img.shields.io/badge/réplica-Cloudflare%20Pages-27272A?style=for-the-badge&logo=cloudflare&logoColor=F38020)
-![GitHub Actions](https://img.shields.io/badge/GitHub-Actions-27272A?style=for-the-badge&logo=githubactions&logoColor=2088FF)
+![Cloudflare Pages](https://img.shields.io/badge/Cloudflare-Pages-27272A?style=for-the-badge&logo=cloudflare&logoColor=F38020)
 
 </div>
 
@@ -24,7 +22,7 @@
 ## En 30 segundos
 
 <div align="center">
-<a href="https://cristian-corroto.github.io/tucuidadoracanina/"><img src=".github/readme/vista-previa.webp" alt="Vista previa animada al bajar por la web" width="100%"></a>
+<a href="https://tucuidadoracanina.pages.dev/"><img src=".github/readme/vista-previa.webp" alt="Vista previa animada al bajar por la web" width="100%"></a>
 <br><sub>▶ Bajando por la web: el título entra letra a letra, el perro se desplaza con parallax, las cifras cuentan y las secciones se deslizan unas sobre otras.</sub>
 </div>
 
@@ -81,12 +79,12 @@ Una página para un negocio pequeño de **paseos, guardería de día y alojamien
 | **Contacto sin servidor** | El formulario compone el texto y abre `wa.me`: sin base de datos ni datos personales guardados. |
 | **Accesible** | Contraste AA revisado, foco visible, preguntas con `<details>` nativo, menú con `aria-expanded` y animaciones reducidas si el sistema tiene activado «reducir movimiento». |
 | **Sin saltos de carga** | Todas las imágenes llevan dimensiones y las fuentes se sirven desde la propia web. |
-| **Dos proveedores** | Se publica sola en GitHub Pages con cada cambio y tiene una réplica en Cloudflare Pages. |
+| **Dirección del negocio** | Publicada en Cloudflare Pages con una dirección propia del negocio, sin nombres personales en la URL. |
 | **Vista previa privada** | `noindex` en la página y en las cabeceras hasta que la clienta dé el visto bueno. |
 
 ## Tecnologías
 
-**HTML** · **CSS** (variables, `linear()`, `scale`/`translate` independientes, `position: sticky`) · **JavaScript** · Lenis · IntersectionObserver · GitHub Actions · GitHub Pages · Cloudflare Pages
+**HTML** · **CSS** (variables, `linear()`, `scale`/`translate` independientes, `position: sticky`) · **JavaScript** · Lenis · IntersectionObserver · Cloudflare Pages
 
 ## Estructura
 
@@ -99,7 +97,6 @@ web/                    lo que se publica
   fonts/                Plus Jakarta Sans, Inter Tight y DynaPuff (licencia OFL)
   img/                  fotos de los perros e ilustraciones
   _headers              seguridad, caché y noindex (Cloudflare Pages)
-.github/workflows/      publicación automática en GitHub Pages
 ```
 
 **Verla en local:**
@@ -109,7 +106,7 @@ cd web
 python -m http.server 8080    # y abre http://localhost:8080
 ```
 
-**Réplica en Cloudflare Pages:**
+**Publicar en Cloudflare Pages:**
 
 ```bash
 npx wrangler pages deploy web --project-name tucuidadoracanina --branch main
@@ -119,7 +116,7 @@ npx wrangler pages deploy web --project-name tucuidadoracanina --branch main
 
 Diseñada y desarrollada por **Cristian Corroto**, con apoyo intensivo de IA en el código y en la medición de las animaciones. Partí de una primera versión de la web, elegí como referencia una plantilla con la estética que buscaba y me empeñé en que las animaciones al hacer scroll fueran iguales, no parecidas. Seleccioné las fotos reales de la clienta, revisé cada sección en ordenador y en móvil, y pedí ajustes hasta que ningún encuadre tapaba a un perro.
 
-[Ver la web](https://cristian-corroto.github.io/tucuidadoracanina/) · [Portfolio](https://cristiancorroto.com) · [LinkedIn](https://www.linkedin.com/in/cristian-corroto)
+[Ver la web](https://tucuidadoracanina.pages.dev/) · [Portfolio](https://cristiancorroto.com) · [LinkedIn](https://www.linkedin.com/in/cristian-corroto)
 
 ---
 
