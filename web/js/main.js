@@ -168,7 +168,9 @@
     var pinStart = 0, galTop = 0, lastY = window.scrollY, ticking = false;
     var clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
     var measure = function () {
-      pinStart = before ? before.offsetTop + before.offsetHeight : 0;
+      var vh0 = window.innerHeight, over = pin ? Math.max(0, pin.offsetHeight - vh0) : 0;
+      if (pin) pin.style.setProperty('--pt', (-over) + 'px');
+      pinStart = (before ? before.offsetTop + before.offsetHeight : 0) + over;
       galTop = gal ? gal.offsetTop : 0;
     };
     var frame = function () {
@@ -180,11 +182,11 @@
       }
       lastY = y;
       if (y < vh * 1.2) hero.style.setProperty('--hp', Math.min(50, y * 50 / 450).toFixed(2) + 'px');
-      if (pin && wide()) {
+      if (pin) {
         pin.style.setProperty('--ps', (1 - 0.1 * clamp((y - pinStart) / 1200)).toFixed(4));
         pin.style.setProperty('--pp', (0.9 + 0.1 * clamp((y - pinStart + 400) / 400)).toFixed(4));
       }
-      if (track && wide()) track.style.setProperty('--gx', (-(y + vh - galTop) * 0.056).toFixed(1) + 'px');
+      if (track) track.style.setProperty('--gx', (-(y + vh - galTop) * 0.056).toFixed(1) + 'px');
       // Seguridad: lo que ya quedó por encima de la pantalla tras un scroll rápido se muestra
       if (y - lastSweep > 300) {
         lastSweep = y;
