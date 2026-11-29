@@ -76,7 +76,7 @@
         img.style.transition = 'none'; img.className = dir > 0 ? 'out-r' : 'out-l';
         var go = function () { img.offsetWidth; img.style.transition = ''; img.className = ''; busy = false; };
         if (img.complete) go(); else { img.onload = go; img.onerror = go; }
-      }, 220);
+      }, 330);
     }
     function open(i) {
       paint(i); img.className = 'zoom';
@@ -94,15 +94,28 @@
     d.getElementById('lbClose').addEventListener('click', close);
     d.getElementById('lbPrev').addEventListener('click', function () { show(cur - 1, -1); });
     d.getElementById('lbNext').addEventListener('click', function () { show(cur + 1, 1); });
-    // Rueda del ratón o del panel táctil: pasa de foto
-    var wheelLock = 0;
-    lb.addEventListener('wheel', function (e) {
-      e.preventDefault();
-      var dlt = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-      if (Math.abs(dlt) < 12 || Date.now() < wheelLock) return;
-      wheelLock = Date.now() + 520;
-      show(cur + (dlt > 0 ? 1 : -1), dlt > 0 ? 1 : -1);
-    }, { passive: false });
+    // Ratón: pinchar y arrastrar la foto hacia un lado para pasar a la siguiente
+    var dragX = null, dragDx = 0;
+    img.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'mouse' || e.button !== 0 || busy) return;
+      e.preventDefault(); dragX = e.clientX; dragDx = 0;
+      img.style.transition = 'none'; img.style.cursor = 'grabbing';
+      img.setPointerCapture(e.pointerId);
+    });
+    img.addEventListener('pointermove', function (e) {
+      if (dragX === null) return;
+      dragDx = e.clientX - dragX;
+      img.style.translate = dragDx + 'px 0'; img.style.opacity = String(1 - Math.min(Math.abs(dragDx) / 600, .5));
+    });
+    function endDrag() {
+      if (dragX === null) return;
+      dragX = null; img.style.cursor = ''; img.style.transition = '';
+      img.style.translate = ''; img.style.opacity = '';
+      if (Math.abs(dragDx) > 70) show(cur + (dragDx < 0 ? 1 : -1), dragDx < 0 ? 1 : -1);
+    }
+    img.addEventListener('pointerup', endDrag);
+    img.addEventListener('pointercancel', endDrag);
+    img.addEventListener('click', function (e) { if (Math.abs(dragDx) > 5) e.stopPropagation(); });
     lb.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowRight') show(cur + 1, 1);
       else if (e.key === 'ArrowLeft') show(cur - 1, -1);
@@ -120,49 +133,72 @@
     }, { passive: true });
   })();
 
-  /* Galería en la página: carrusel con márgenes, flechas y huellas */
+  /* Galería en la página: se desliza sola, despacio y sin parar (en bucle); flechas, huellas y dedo */
   (function () {
     var reel = d.querySelector('.reel'), track = d.getElementById('gtrack'), dots = d.getElementById('gdots');
     if (!reel || !track || !dots) return;
-    var figs = track.querySelectorAll('figure'), pb = d.getElementById('gprev'), nb = d.getElementById('gnext');
-    function step() { return figs.length > 1 ? figs[1].offsetLeft - figs[0].offsetLeft : reel.clientWidth; }
-    function perView() { return Math.max(1, Math.round((reel.clientWidth + 1) / step())); }
-    function stops() { return Math.max(1, figs.length - perView() + 1); }
-    function idx() { return Math.round(reel.scrollLeft / step()); }
-    function go(i) { reel.scrollTo({ left: Math.max(0, Math.min(i, stops() - 1)) * step(), behavior: 'smooth' }); }
-    function build() {
-      dots.innerHTML = '';
-      for (var k = 0; k < stops(); k++) (function (k) {
-        var b = d.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Ir a la foto ' + (k + 1));
-        b.innerHTML = '<svg><use href="#paw"/></svg>';
-        b.addEventListener('click', function () { go(k); });
-        dots.appendChild(b);
-      })(k);
-      sync();
+    var figs = Array.prototype.slice.call(track.querySelectorAll('figure')), n = figs.length;
+    var pb = d.getElementById('gprev'), nb = d.getElementById('gnext'), lbox = d.getElementById('lb');
+    // Copias al final para que el bucle no tenga corte
+    figs.forEach(function (f, k) {
+      var c = f.cloneNode(true);
+      c.removeAttribute('data-a'); c.classList.add('in', 'dup'); c.setAttribute('aria-hidden', 'true'); c.tabIndex = -1;
+      c.removeAttribute('role'); c.removeAttribute('aria-label');
+      c.addEventListener('click', function () { f.click(); });
+      track.appendChild(c);
+    });
+    function step() { return figs[1].offsetLeft - figs[0].offsetLeft; }
+    function setW() { return step() * n; }
+    function idx() { return ((Math.round(reel.scrollLeft / step()) % n) + n) % n; }
+    var pos = 0, auto = true, seen = false, idleUntil = 0, last = 0, hover = false;
+    function snap(on) { reel.style.scrollSnapType = on ? '' : 'none'; }
+    function wrap() {
+      var w = setW();
+      if (reel.scrollLeft >= w) reel.scrollLeft -= w;
+      else if (reel.scrollLeft < 1 && false) reel.scrollLeft += w;
     }
+    function go(i) {
+      hold(); snap(true);
+      var t = i * step();
+      if (t < 0) { reel.scrollLeft += setW(); t += setW(); }
+      reel.scrollTo({ left: t, behavior: 'smooth' });
+    }
+    dots.innerHTML = '';
+    for (var k = 0; k < n; k++) (function (k) {
+      var b = d.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Ir a la foto ' + (k + 1));
+      b.innerHTML = '<svg><use href="#paw"/></svg>';
+      b.addEventListener('click', function () { var i = Math.floor(reel.scrollLeft / setW()) * n + k; go(i); });
+      dots.appendChild(b);
+    })(k);
     function sync() {
-      var i = idx(), n = stops();
-      Array.prototype.forEach.call(dots.children, function (b, k) { b.setAttribute('aria-current', k === i ? 'true' : 'false'); });
-      pb.disabled = i <= 0; nb.disabled = i >= n - 1;
+      var i = idx();
+      Array.prototype.forEach.call(dots.children, function (b, j) { b.setAttribute('aria-current', j === i ? 'true' : 'false'); });
     }
-    pb.addEventListener('click', function () { go(idx() - 1); });
-    nb.addEventListener('click', function () { go(idx() + 1); });
+    pb.addEventListener('click', function () { go(Math.round(reel.scrollLeft / step()) - 1); });
+    nb.addEventListener('click', function () { go(Math.round(reel.scrollLeft / step()) + 1); });
     reel.addEventListener('scroll', function () { requestAnimationFrame(sync); }, { passive: true });
-    var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(build, 150); });
-    build();
-    // Avance automático: cada 3 s pasa una foto (al final vuelve al principio). Se para mientras la
-    // persona la toca, pasa el ratón o tiene la vista ampliada abierta, y solo corre si se ve en pantalla.
-    var seen = false, idleUntil = 0, lbox = d.getElementById('lb');
-    function hold() { idleUntil = Date.now() + 6000; }
+    // Pausas: mientras se toca, se pasa el ratón o hay una foto ampliada
+    function hold() { idleUntil = Date.now() + 5000; snap(true); }
     ['pointerdown', 'touchstart', 'wheel', 'focusin'].forEach(function (ev) { reel.addEventListener(ev, hold, { passive: true }); });
-    [pb, nb, dots].forEach(function (el) { el.addEventListener('click', hold); });
-    reel.addEventListener('mouseenter', function () { idleUntil = Infinity; });
-    reel.addEventListener('mouseleave', function () { idleUntil = Date.now() + 1500; });
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; }, { threshold: 0.5 }).observe(reel);
-    setInterval(function () {
-      if (!seen || d.hidden || Date.now() < idleUntil || (lbox && lbox.open)) return;
-      var i = idx(); go(i >= stops() - 1 ? 0 : i + 1);
-    }, 3000);
+    reel.addEventListener('mouseenter', function () { hover = true; });
+    reel.addEventListener('mouseleave', function () { hover = false; idleUntil = Math.max(idleUntil, Date.now() + 800); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; }, { threshold: 0.2 }).observe(reel);
+    else seen = true;
+    var running = false;
+    function tick(t) {
+      var dt = last ? Math.min(t - last, 64) : 16; last = t;
+      var free = seen && !d.hidden && !hover && Date.now() >= idleUntil && !(lbox && lbox.open);
+      if (free) {
+        if (!running) { running = true; snap(false); pos = reel.scrollLeft; }
+        var speed = window.innerWidth < 810 ? 0.022 : 0.03; // px por ms
+        pos += speed * dt;
+        if (pos >= setW()) pos -= setW();
+        reel.scrollLeft = pos;
+      } else if (running) { running = false; }
+      requestAnimationFrame(tick);
+    }
+    reel.addEventListener('scroll', function () { if (!running) { wrap(); } }, { passive: true });
+    sync(); requestAnimationFrame(tick);
   })();
 
   /* Entradas al hacer scroll */
