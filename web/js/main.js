@@ -177,11 +177,9 @@
     pb.addEventListener('click', function () { go(Math.round(reel.scrollLeft / step()) - 1); });
     nb.addEventListener('click', function () { go(Math.round(reel.scrollLeft / step()) + 1); });
     reel.addEventListener('scroll', function () { requestAnimationFrame(sync); }, { passive: true });
-    // Pausas: mientras se toca, se pasa el ratón o hay una foto ampliada
+    // Pausas: mientras se arrastra con el dedo o hay una foto ampliada (pasar el ratón no la para)
     function hold() { idleUntil = Date.now() + 5000; snap(true); }
-    ['pointerdown', 'touchstart', 'wheel', 'focusin'].forEach(function (ev) { reel.addEventListener(ev, hold, { passive: true }); });
-    reel.addEventListener('mouseenter', function () { hover = true; });
-    reel.addEventListener('mouseleave', function () { hover = false; idleUntil = Math.max(idleUntil, Date.now() + 800); });
+    ['touchstart', 'wheel', 'focusin'].forEach(function (ev) { reel.addEventListener(ev, hold, { passive: true }); });
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; }, { threshold: 0.2 }).observe(reel);
     else seen = true;
     var running = false;
